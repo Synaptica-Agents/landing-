@@ -837,7 +837,7 @@ html:has(.studio-sw) {
 }
 /* The sculpture in one solid brand blue: no grey or white highlights. */
 .studio.studio-sw:not(.studio-a) .sh-canvas {
-  filter: grayscale(1) brightness(0.55) contrast(1.15) sepia(1) hue-rotate(180deg) saturate(9) hue-rotate(24deg) brightness(0.9);
+  filter: grayscale(1) brightness(0.6) contrast(1.12) sepia(1) hue-rotate(180deg) saturate(6) hue-rotate(12deg) brightness(0.95);
 }
 .studio-sw .steps-card {
   border-color: transparent;
