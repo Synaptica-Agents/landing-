@@ -15,6 +15,8 @@ interface WaveConfig {
   coreColor: string
 }
 
+const MAX_DPR = 1.5
+
 export function GlowyWavesBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const mouseRef = useRef<Point>({ x: 0, y: 0 })
@@ -28,7 +30,7 @@ export function GlowyWavesBackground() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return undefined
 
-    let animationId: number
+    let animationId = 0
     let time = 0
 
     const computeThemeColors = () => {
@@ -126,13 +128,21 @@ export function GlowyWavesBackground() {
     const influenceRadius = prefersReducedMotion ? 160 : 320
     const smoothing = prefersReducedMotion ? 0.04 : 0.1
 
+    // Sized to the parent in CSS pixels, with the device pixel ratio capped.
+    let width = 0
+    let height = 0
     const resizeCanvas = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
+      const parent = canvas.parentElement
+      width = parent ? parent.clientWidth : window.innerWidth
+      height = parent ? parent.clientHeight : window.innerHeight
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
     const recenterMouse = () => {
-      const centerPoint = { x: canvas.width / 2, y: canvas.height / 2 }
+      const centerPoint = { x: width / 2, y: height / 2 }
       mouseRef.current = centerPoint
       targetMouseRef.current = centerPoint
     }
@@ -140,28 +150,29 @@ export function GlowyWavesBackground() {
     const handleResize = () => {
       resizeCanvas()
       recenterMouse()
+      if (!running) drawFrame()
     }
 
     const handleMouseMove = (event: MouseEvent) => {
-      targetMouseRef.current = { x: event.clientX, y: event.clientY }
+      const rect = canvas.getBoundingClientRect()
+      targetMouseRef.current = { x: event.clientX - rect.left, y: event.clientY - rect.top }
     }
 
     const handleMouseLeave = () => {
       recenterMouse()
     }
 
-    resizeCanvas()
-    recenterMouse()
-
     window.addEventListener('resize', handleResize)
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('mouseleave', handleMouseLeave)
+    if (!prefersReducedMotion) {
+      window.addEventListener('mousemove', handleMouseMove, { passive: true })
+      window.addEventListener('mouseleave', handleMouseLeave)
+    }
 
     const drawWave = (wave: WaveConfig) => {
       ctx.beginPath()
-      for (let x = 0; x <= canvas.width; x += 6) {
+      for (let x = 0; x <= width; x += 6) {
         const dx = x - mouseRef.current.x
-        const dy = canvas.height / 2 - mouseRef.current.y
+        const dy = height / 2 - mouseRef.current.y
         const distance = Math.sqrt(dx * dx + dy * dy)
         const influence = Math.max(0, 1 - distance / influenceRadius)
         const mouseEffect =
@@ -170,7 +181,7 @@ export function GlowyWavesBackground() {
           Math.sin(time * 0.001 + x * 0.01 + wave.offset)
 
         const y =
-          canvas.height / 2 +
+          height / 2 +
           Math.sin(x * wave.frequency + time * 0.002 + wave.offset) *
             wave.amplitude +
           Math.sin(x * wave.frequency * 0.4 + time * 0.003) *
@@ -189,39 +200,56 @@ export function GlowyWavesBackground() {
       ctx.stroke()
     }
 
-    const animate = () => {
-      if (!visibleRef.current) {
-        animationId = window.requestAnimationFrame(animate)
-        return
-      }
-      time += 1
-
+    const drawFrame = () => {
       mouseRef.current.x +=
         (targetMouseRef.current.x - mouseRef.current.x) * smoothing
       mouseRef.current.y +=
         (targetMouseRef.current.y - mouseRef.current.y) * smoothing
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.clearRect(0, 0, width, height)
 
       themeColors.wavePalette.forEach(drawWave)
+    }
 
-      animationId = window.requestAnimationFrame(animate)
+    // The loop only runs while the section is on screen and the tab is visible;
+    // with reduced motion a single static frame is drawn instead.
+    let running = false
+    const loop = () => {
+      time += 1
+      drawFrame()
+      animationId = window.requestAnimationFrame(loop)
+    }
+    const sync = () => {
+      const shouldRun = !prefersReducedMotion && visibleRef.current && !document.hidden
+      if (shouldRun && !running) {
+        running = true
+        animationId = window.requestAnimationFrame(loop)
+      } else if (!shouldRun && running) {
+        running = false
+        window.cancelAnimationFrame(animationId)
+      }
     }
 
     const io = new IntersectionObserver(
       ([entry]) => {
         visibleRef.current = entry.isIntersecting
+        sync()
       },
       { threshold: 0.01 },
     )
     if (canvas.parentElement) io.observe(canvas.parentElement)
+    document.addEventListener('visibilitychange', sync)
 
-    animationId = window.requestAnimationFrame(animate)
+    resizeCanvas()
+    recenterMouse()
+    drawFrame()
+    sync()
 
     return () => {
       window.removeEventListener('resize', handleResize)
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('mouseleave', handleMouseLeave)
+      document.removeEventListener('visibilitychange', sync)
       cancelAnimationFrame(animationId)
       observer.disconnect()
       io.disconnect()
@@ -229,17 +257,10 @@ export function GlowyWavesBackground() {
   }, [])
 
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 h-full w-full"
-        aria-hidden="true"
-      />
-      <div className="absolute inset-0 -z-10 pointer-events-none">
-        <div className="absolute left-1/2 top-0 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-foreground/[0.06] blur-[140px]" />
-        <div className="absolute bottom-0 right-0 h-[360px] w-[360px] rounded-full bg-foreground/[0.05] blur-[120px]" />
-        <div className="absolute top-1/2 left-1/4 h-[400px] w-[400px] rounded-full bg-secondary/[0.05] blur-[150px]" />
-      </div>
-    </>
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 h-full w-full"
+      aria-hidden="true"
+    />
   )
 }

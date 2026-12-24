@@ -1,51 +1,52 @@
-import { EmailForm } from "./email-form"
-import { CosmicSynapseBackground } from "@/components/ui/cosmic-synapse-background"
+import { ChevronDown } from 'lucide-react'
+import { EmailForm } from './email-form'
+import { ScrollCue } from './scroll-cue'
+import { CosmicSynapseBackground } from '@/components/ui/cosmic-synapse-background'
+import { T } from '@/lib/i18n'
 
 export function Hero() {
   return (
-    <section id="hero" data-theme="dark" className="grad-hero relative isolate min-h-screen flex items-center justify-center px-6 pt-20 snap-start overflow-hidden">
+    <section
+      id="hero"
+      className="grad-hero relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden px-6 pb-20 pt-24"
+    >
       <CosmicSynapseBackground />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[1]"
         style={{
           background:
-            'radial-gradient(ellipse 65% 55% at 50% 50%, rgba(8,10,25,0.65) 0%, rgba(8,10,25,0.35) 40%, transparent 75%)',
+            'radial-gradient(ellipse 62% 46% at 50% 50%, rgba(5,13,36,0.7) 0%, rgba(5,13,36,0.36) 50%, transparent 80%)',
         }}
       />
-      <div className="relative z-10 w-full max-w-3xl lg:max-w-5xl flex flex-col items-center text-center">
-        <h1
-          className="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight"
-          style={{ textShadow: '0 2px 18px rgba(0,0,0,0.55)' }}
+
+      <div className="relative z-10 flex w-full max-w-4xl flex-col items-center text-center">
+        <p
+          className="reveal font-mono text-xs uppercase tracking-[0.22em] text-[#a9d4ff] md:text-sm"
+          style={{ '--i': 0 } as React.CSSProperties}
         >
-          <span className="text-white">An AI Workforce</span>{' '}
-          <span className="lg:block bg-clip-text text-transparent bg-gradient-to-b from-white to-neutral-200">
-            for Engineering Offices
-          </span>
+          <T k="heroEyebrow" />
+        </p>
+        <h1
+          className="reveal mt-5 text-[2.6rem] font-semibold leading-[1.08] text-white sm:text-6xl lg:text-7xl"
+          style={{ '--i': 1, textShadow: '0 2px 24px rgba(0,0,0,0.5)' } as React.CSSProperties}
+        >
+          <T k="heroTitle" />
         </h1>
         <p
-          className="mt-6 max-w-4xl mx-auto text-lg md:text-2xl leading-relaxed font-sans text-white"
-          style={{ textShadow: '0 1px 10px rgba(0,0,0,0.5)' }}
+          className="reveal mt-6 max-w-2xl text-lg leading-relaxed text-white/90 md:text-xl"
+          style={{ '--i': 2 } as React.CSSProperties}
         >
-          AI agents that handle the repetitive work in your engineering office.
+          <T k="heroText" />
         </p>
-        <p className="mt-4 text-base md:text-xl font-sans text-neutral-400 font-medium">
-          Integrates with your existing stack.
-        </p>
-
-        <div className="mt-8">
-          <EmailForm source="hero" />
-        </div>
-
-        <p className="mt-4 text-foreground/85 text-sm md:text-base font-sans">
-          30-minute onboarding. No migration required.
-        </p>
-        <div className="flex gap-4 mt-3 justify-center">
-          <span className="text-xs md:text-base text-foreground/85 font-mono tracking-wide uppercase">GDPR Compliant</span>
-          <span className="text-xs md:text-base text-foreground/85 font-mono tracking-wide uppercase">EU-Hosted</span>
-          <span className="text-xs md:text-base text-foreground/85 font-mono tracking-wide uppercase">Encrypted</span>
+        <div className="reveal mt-9" style={{ '--i': 3 } as React.CSSProperties}>
+          <EmailForm source="entwurf-hero" />
         </div>
       </div>
+
+      <ScrollCue>
+        <ChevronDown size={22} aria-hidden className="scroll-cue" />
+      </ScrollCue>
     </section>
   )
 }

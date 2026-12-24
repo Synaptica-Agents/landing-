@@ -6,6 +6,7 @@ const NUM_NEURONS = 400
 const SPHERE_RADIUS = 250
 const NEIGHBOR_RADIUS = 55
 const PERSPECTIVE = 400
+const MAX_DPR = 1.5
 
 type Neuron = {
   baseX: number
@@ -80,11 +81,22 @@ export function CosmicSynapseBackground() {
       }
     }
 
+    // Canvas is sized in CSS pixels times a capped device pixel ratio, so
+    // high-density screens stay sharp without quadrupling the fill cost.
+    let width = 0
+    let height = 0
+    let fit = 1
     const resizeCanvas = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-      mouse.x = canvas.width / 2
-      mouse.y = canvas.height / 2
+      const parent = canvas.parentElement
+      width = parent ? parent.clientWidth : window.innerWidth
+      height = parent ? parent.clientHeight : window.innerHeight
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      fit = Math.max(0.85, Math.min(1.5, Math.min(width, height) / 680))
+      mouse.x = width / 2
+      mouse.y = height / 2
       targetMouse.x = mouse.x
       targetMouse.y = mouse.y
     }
@@ -98,27 +110,26 @@ export function CosmicSynapseBackground() {
       }
     }
 
-    const animate = () => {
-      if (!visibleRef.current) {
-        animationFrameId = window.requestAnimationFrame(animate)
-        return
-      }
+    let spin = 0
+    let ready = false
 
+    const drawFrame = (still: boolean) => {
       mouse.x += (targetMouse.x - mouse.x) * 0.08
       mouse.y += (targetMouse.y - mouse.y) * 0.08
+      if (!still) spin += 0.0012
 
-      const halfW = canvas.width / 2
-      const halfH = canvas.height / 2
+      const halfW = width / 2
+      const halfH = height / 2
       const rotX = (mouse.y - halfH) * 0.0001
-      const rotY = (mouse.x - halfW) * 0.0001
+      const rotY = (mouse.x - halfW) * 0.0001 + spin
       const cosY = Math.cos(rotY)
       const sinY = Math.sin(rotY)
       const cosX = Math.cos(rotX)
       const sinX = Math.sin(rotX)
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.clearRect(0, 0, width, height)
 
-      if (Math.random() > 0.985 && neurons.length > 0) {
+      if (!still && Math.random() > 0.975 && neurons.length > 0) {
         firePulse(Math.floor(Math.random() * neurons.length))
       }
 
@@ -130,7 +141,7 @@ export function CosmicSynapseBackground() {
         const y1 = n.y * cosX - z1 * sinX
         const z2 = z1 * cosX + n.y * sinX
 
-        const scale = PERSPECTIVE / (PERSPECTIVE + z2)
+        const scale = (PERSPECTIVE / (PERSPECTIVE + z2)) * fit
         const px = x1 * scale + halfW
         const py = y1 * scale + halfH
 
@@ -153,7 +164,7 @@ export function CosmicSynapseBackground() {
 
         ctx.beginPath()
         ctx.arc(px, py, n.radius * scale, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(191, 219, 254, ${0.2 + n.activation * 0.8})`
+        ctx.fillStyle = `rgba(191, 219, 254, ${0.34 + n.activation * 0.66})`
         ctx.fill()
       }
 
@@ -191,36 +202,68 @@ export function CosmicSynapseBackground() {
       }
       pulses = remaining
 
-      animationFrameId = window.requestAnimationFrame(animate)
+      if (!ready) {
+        ready = true
+        window.__heroReady = true
+        window.dispatchEvent(new Event('synaptica:hero-ready'))
+      }
+    }
+
+    // The loop only runs while the hero is on screen and the tab is visible.
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let running = false
+    const loop = () => {
+      drawFrame(false)
+      animationFrameId = window.requestAnimationFrame(loop)
+    }
+    const sync = () => {
+      const shouldRun = !reducedMotion && visibleRef.current && !document.hidden
+      if (shouldRun && !running) {
+        running = true
+        animationFrameId = window.requestAnimationFrame(loop)
+      } else if (!shouldRun && running) {
+        running = false
+        window.cancelAnimationFrame(animationFrameId)
+      }
     }
 
     const handleMouseMove = (event: MouseEvent) => {
-      targetMouse.x = event.clientX
-      targetMouse.y = event.clientY
+      const rect = canvas.getBoundingClientRect()
+      targetMouse.x = event.clientX - rect.left
+      targetMouse.y = event.clientY - rect.top
+    }
+
+    const handleResize = () => {
+      resizeCanvas()
+      if (!running) drawFrame(true)
     }
 
     const io = new IntersectionObserver(
       ([entry]) => {
         visibleRef.current = entry.isIntersecting
+        sync()
       },
       { threshold: 0.01 },
     )
     if (canvas.parentElement) io.observe(canvas.parentElement)
 
-    window.addEventListener('resize', resizeCanvas)
-    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('resize', handleResize)
+    document.addEventListener('visibilitychange', sync)
+    if (!reducedMotion) window.addEventListener('mousemove', handleMouseMove, { passive: true })
 
     resizeCanvas()
     buildNeurons()
     projX = new Float32Array(NUM_NEURONS)
     projY = new Float32Array(NUM_NEURONS)
     projScale = new Float32Array(NUM_NEURONS)
-    animate()
+    drawFrame(true)
+    sync()
 
     return () => {
       window.cancelAnimationFrame(animationFrameId)
-      window.removeEventListener('resize', resizeCanvas)
+      window.removeEventListener('resize', handleResize)
       window.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('visibilitychange', sync)
       io.disconnect()
     }
   }, [])

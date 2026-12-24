@@ -1,29 +1,30 @@
 import { EmailForm } from './email-form'
-import { GlowyWavesBackground } from '@/components/ui/glowy-waves-background'
+import { LazyWaves } from './lazy'
+import { T } from '@/lib/i18n'
 
 export function CTA() {
   return (
     <section
       id="cta"
-      data-theme="dark"
-      className="grad-cta relative isolate overflow-hidden min-h-screen flex items-center justify-center px-6 snap-start"
+      className="grad-cta relative isolate flex min-h-[80svh] items-center justify-center overflow-hidden px-6 py-28"
     >
-      <div className="absolute inset-x-0 bottom-0 top-1/2 overflow-hidden pointer-events-none">
-        <GlowyWavesBackground />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 top-1/2 overflow-hidden">
+        <LazyWaves />
       </div>
-      <div className="relative z-10 max-w-5xl mx-auto text-center">
-        <h2 className="text-3xl md:text-5xl lg:text-6xl font-semibold leading-tight pb-2 bg-clip-text text-transparent bg-gradient-to-b from-white to-neutral-200">
-          Your team. Amplified.
+      <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center text-center">
+        <h2 data-sr className="text-4xl font-semibold leading-tight text-white md:text-6xl">
+          <T k="ctaTitle" />
         </h2>
-        <p className="mt-6 text-lg md:text-2xl text-white max-w-4xl mx-auto font-sans leading-relaxed pb-1">
-          We handle the paperwork, so your judgment stays where it matters — on the engineering.
+        <p
+          data-sr
+          style={{ '--i': 1 } as React.CSSProperties}
+          className="mt-5 text-lg text-white/90 md:text-xl"
+        >
+          <T k="ctaText" />
         </p>
-        <div className="mt-10 flex justify-center">
-          <EmailForm source="cta" variant="inline" />
+        <div data-sr style={{ '--i': 2 } as React.CSSProperties} className="mt-9">
+          <EmailForm source="entwurf-cta" />
         </div>
-        <p className="mt-4 text-xs md:text-sm text-white/50 font-sans">
-          30-minute onboarding. Works with your existing stack.
-        </p>
       </div>
     </section>
   )

@@ -1,24 +1,16 @@
-'use client'
+import { Loader } from '@/components/landing/loader'
+import { ScrollReveal } from '@/components/landing/scroll-reveal'
+import { HeroSculpture } from '@/components/studio/hero-sculpture'
+import { StudioSections } from '@/components/studio/sections'
 
-import { KeyboardSnap } from '@/components/ui/smooth-snap'
-import { Navbar } from '@/components/landing/navbar'
-import { Hero } from '@/components/landing/hero'
-import { CTA } from '@/components/landing/cta'
-import { Footer } from '@/components/landing/footer'
-
+/** Homepage: white ground, black or white type, colour only in the animation, logo and pictures. */
 export default function LandingPage() {
   return (
-    <div
-      data-slot="snap-scroll"
-      className="relative size-full overflow-x-hidden overflow-y-auto h-screen snap-y snap-mandatory bg-background"
-    >
-      <KeyboardSnap />
-      <main className="relative z-10">
-        <Navbar />
-        <Hero />
-        <CTA />
-        <Footer />
-      </main>
+    <div className="studio studio-sw relative overflow-x-clip">
+      <Loader />
+      <ScrollReveal />
+      <HeroSculpture mono />
+      <StudioSections />
     </div>
   )
 }

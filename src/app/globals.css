@@ -84,6 +84,12 @@
 .grad-footer {
   background: linear-gradient(to bottom, #050d24 0%, #030818 100%);
 }
+.grad-products {
+  background: linear-gradient(to bottom, #2f5795 0%, #173371 45%, #0b1d4a 100%);
+}
+.grad-steps {
+  background: linear-gradient(to bottom, #0b1d4a 0%, #081433 50%, #0b1d4a 100%);
+}
 
 :root {
   --background: oklch(0.20 0.09 260);
@@ -135,3 +141,709 @@
   }
 }
 
+
+/* ──────────────────────────────────────────────────────────────
+   Design-studio landing page
+   ────────────────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  background: var(--st-bg);
+}
+
+/* The ring keeps the shape of the control: no radius is forced here. */
+:focus-visible {
+  outline: 2px solid var(--st-focus);
+  outline-offset: 3px;
+}
+
+/* Language switch: both languages share one grid cell, html[lang] picks one. */
+.i18n {
+  display: inline-grid;
+}
+.i18n-block {
+  display: grid;
+}
+.i18n > [data-l] {
+  grid-area: 1 / 1;
+  transition: opacity 0.25s ease;
+}
+html[lang="de"] .i18n > [data-l="en"],
+html[lang="en"] .i18n > [data-l="de"] {
+  visibility: hidden;
+  opacity: 0;
+}
+html[lang="de"] .i18n-flow > [data-l="en"],
+html[lang="en"] .i18n-flow > [data-l="de"] {
+  display: none;
+}
+
+/* Loading screen. Server-rendered; hidden by [data-ready] (set by the loader
+   script or the 4 s failsafe in the boot script), by the CSS failsafe below,
+   and by a <noscript> rule when scripts are off. */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: var(--st-bg);
+  animation: loader-failsafe 0.5s ease 4.5s forwards;
+}
+#loader .loader-mark {
+  animation: loader-pulse 1.6s ease-in-out infinite;
+}
+#loader .loader-track {
+  width: 168px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--st-ink) 14%, transparent);
+}
+#loader .loader-bar {
+  width: 100%;
+  height: 100%;
+  background: var(--st-ink);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: loader-progress 2.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+html[data-ready] #loader {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+html[data-ready] #loader .loader-bar {
+  animation: none;
+  transform: scaleX(1);
+}
+@keyframes loader-progress {
+  to {
+    transform: scaleX(0.9);
+  }
+}
+@keyframes loader-pulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Hero reveal: only hidden while scripts are known to run and the loader is up. */
+.reveal {
+  transition:
+    opacity var(--st-dur-reveal) var(--st-ease),
+    transform var(--st-dur-reveal) var(--st-ease);
+  transition-delay: calc(var(--i, 0) * 110ms + 120ms);
+}
+html.js:not([data-ready]) .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* Scroll reveal: the hidden state only exists once the observer is running. */
+[data-sr] {
+  transition:
+    opacity var(--st-dur-reveal) var(--st-ease),
+    transform var(--st-dur-reveal) var(--st-ease);
+  transition-delay: calc(var(--i, 0) * 100ms);
+}
+html.sr [data-sr]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(26px);
+}
+
+@keyframes scroll-cue {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+.scroll-cue {
+  animation: scroll-cue 2.2s ease-in-out infinite;
+}
+
+/* Before/after comparison. --p is the share of the old page, 0 to 100. */
+.compare {
+  --p: 50;
+  container-type: inline-size;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.compare-before {
+  clip-path: inset(0 calc((100 - var(--p)) * 1%) 0 0);
+}
+.compare-handle {
+  transform: translateX(calc(var(--p) * 1cqw));
+}
+.compare-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: ew-resize;
+}
+.compare-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.compare-range::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.compare-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.compare-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Dated homepage mock. 1em = 1.25% of the stage width, so it scales with it. */
+.oldsite {
+  font-size: 1.25cqw;
+  font-family: "Times New Roman", Times, serif;
+  color: #000000;
+  background-color: #b9c4c9;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.35) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.35) 75%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.35) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.35) 75%);
+  background-size: 2.4em 2.4em;
+  background-position: 0 0, 1.2em 1.2em;
+}
+.oldsite a,
+.oldsite .lnk {
+  color: #0000ee;
+  text-decoration: underline;
+}
+.oldsite .bevel {
+  border: 0.2em solid;
+  border-color: #ffffff #6b6b6b #6b6b6b #ffffff;
+}
+.oldsite .inset {
+  border: 0.15em solid;
+  border-color: #6b6b6b #ffffff #ffffff #6b6b6b;
+}
+
+/* Product scenes */
+.scene-layer {
+  opacity: 0;
+  transform: scale(1.05);
+  transition:
+    opacity 0.9s ease,
+    transform 1.6s var(--st-ease);
+}
+.scene-layer[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  #loader {
+    display: none;
+  }
+  .reveal,
+  [data-sr],
+  .scene-layer,
+  .i18n > [data-l] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html.js:not([data-ready]) .reveal,
+  html.sr [data-sr]:not([data-in]) {
+    opacity: 1;
+    transform: none;
+  }
+  .scene-layer:not([data-active="true"]) {
+    opacity: 0;
+  }
+  .scroll-cue {
+    animation: none;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Studio pages (/ with the sculpture hero, /a with the orbit hero)
+   ────────────────────────────────────────────────────────────── */
+
+/* Tokens sit on :root so the request dialog, which renders outside .studio,
+   reads the same palette, face and motion values. */
+:root {
+  --st-bg: #f4f7fd;
+  --st-bg-mid: #e7eefb;
+  --st-bg-deep: #d2dff6;
+  --st-ink: #16245c;
+  --st-mute: #4d5b86;
+  --st-line: #d3dcee;
+  --st-dark: #16245c;
+  --st-stage: #0a1430;
+  --st-accent: #2f57c8;
+  --st-surface: #ffffff;
+  --st-on-dark: #ffffff;
+  --st-error: #b3261e;
+  --st-focus: var(--st-ink);
+  --st-focus-on-dark: #a9d4ff;
+  --st-shadow: rgba(22, 36, 92, 0.4);
+  --st-head: var(--font-geist), "Geist", "Helvetica Neue", Arial, sans-serif;
+  --st-body: var(--font-geist), "Geist", "Helvetica Neue", Arial, sans-serif;
+  /* Motion: one ease for arrivals, one with overshoot for marks that pop in. */
+  --st-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --st-ease-pop: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --st-dur-fast: 0.2s;
+  --st-dur-pop: 0.55s;
+  --st-dur-reveal: 0.8s;
+}
+.studio {
+  background: var(--st-bg);
+  color: var(--st-ink);
+  font-family: var(--st-body);
+}
+.studio-a {
+  --st-bg: #fbfaf7;
+  --st-ink: #141414;
+  --st-mute: #6b6a66;
+  --st-line: #dedcd6;
+  --st-dark: #141414;
+  --st-accent: #141414;
+  --st-focus: #141414;
+  --st-head: "Orbit Newsreader", Newsreader, Georgia, serif;
+  --st-body: "Orbit Inter", var(--font-sans), Inter, system-ui, sans-serif;
+}
+/* Page ground: light at the top, a little deeper blue towards the lower sections. */
+.studio:not(.studio-a) {
+  background: linear-gradient(to bottom, var(--st-bg) 0, var(--st-bg) 100svh, var(--st-bg-mid) 50%, var(--st-bg-deep) 100%);
+}
+.studio ::selection,
+.studio-dialog ::selection {
+  background: var(--st-ink);
+  color: var(--st-on-dark);
+}
+.studio h2,
+.studio h3 {
+  font-family: var(--st-head);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.studio h2 {
+  text-wrap: balance;
+}
+.studio-a h2,
+.studio-a h3 {
+  letter-spacing: -0.035em;
+}
+.st-dark {
+  --st-focus: var(--st-focus-on-dark);
+}
+
+/* The hero's entrance waits for the loading screen to lift. */
+html.js:not([data-ready]) .oh * {
+  animation-play-state: paused !important;
+}
+
+/* ── Sculpture hero ─────────────────────────────────────────── */
+/* The sculpture and its particles, tinted into the brand blue. */
+.studio:not(.studio-a) .sh-canvas {
+  filter: grayscale(1) sepia(1) saturate(3.6) hue-rotate(183deg) brightness(0.74) contrast(1.38);
+}
+/* The static image is only shown without WebGL or without scripts. It has a
+   flat light ground: this variant of the tint pushes the ground to white, and
+   multiply on the stage (the image's own stacking context) then drops it. */
+.studio:not(.studio-a) .sh-fallback {
+  filter: grayscale(1) sepia(1) saturate(3.6) hue-rotate(183deg) brightness(0.95) contrast(1.9);
+}
+.studio:not(.studio-a) .sh-root:not([data-gl="on"]) .sh-stage {
+  mix-blend-mode: multiply;
+}
+/* With scripts the image stays out of sight unless WebGL fails, and the hint
+   until it has been placed, so nothing jumps while the loading screen is up. */
+html.js .sh-root:not([data-gl="off"]) .sh-fallback,
+html.js .sh-root:not([data-gl]) .sh-hint {
+  visibility: hidden;
+}
+/* Without scripts nothing places the image: it gets a fixed seat beside the copy. */
+html:not(.js) .sh-root .sh-hint {
+  display: none;
+}
+html:not(.js) .sh-root .sh-fallback {
+  left: 50%;
+  top: 14%;
+  width: max(150%, 560px);
+  height: auto;
+  transform: translateX(-50%);
+}
+@media (min-width: 1024px) {
+  html:not(.js) .sh-root .sh-fallback {
+    left: auto;
+    right: -3%;
+    top: 50%;
+    width: 66%;
+    transform: translateY(-50%);
+  }
+}
+/* The title runs into the sculpture; a halo in the page colour keeps its last
+   letters readable where they lie over dark particles. */
+.studio .sh-root .sh-h1 {
+  text-shadow:
+    0 0 0.05em var(--st-bg),
+    0 0 0.16em var(--st-bg),
+    0 0 0.4em var(--st-bg);
+}
+/* Nav: every target is 44px tall and no label wraps. */
+.studio .sh-root .sh-brand,
+.studio .sh-root .sh-link,
+.studio .sh-root .sh-navcta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.studio .sh-root .sh-navcta {
+  padding-block: 0;
+}
+@media (max-width: 899px) {
+  .studio .sh-root .sh-links li:not(.sh-keep) {
+    display: none;
+  }
+}
+/* Phones keep the hero's own button instead of the nav's. */
+@media (max-width: 639px) {
+  .studio .sh-root .sh-navcta {
+    display: none;
+  }
+}
+.studio .sh-root .sh-btn {
+  height: 48px;
+}
+.studio .sh-root .sh-btn:active {
+  transform: scale(0.97);
+}
+/* The text link keeps its look; the pseudo-element grows its tap area to 44px. */
+.studio .sh-root .sh-txt {
+  position: relative;
+}
+.studio .sh-root .sh-txt::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.studio .sh-root .sh-txt:hover {
+  border-bottom-color: currentColor;
+}
+/* Hint under the sculpture: sentence case and dark enough to read. */
+.studio .sh-root .sh-hint {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.8;
+}
+/* Split hero: only the title runs into the sculpture, the paragraph stays clear of it. */
+@media (min-width: 1024px) {
+  .studio .sh-root[data-split="1"] .sh-aside {
+    max-width: 370px;
+  }
+  .studio .sh-root[data-split="1"] .sh-body {
+    max-width: min(330px, 26cqw);
+  }
+}
+
+/* ── "So läuft es": a line that draws itself through three numbered stops
+      and ends in a check mark. Vertical on phones, horizontal from 768px. ── */
+.steps {
+  position: relative;
+  padding-bottom: 72px;
+  --f: 1;
+}
+html.sr .steps[data-sr]:not([data-in]) {
+  opacity: 1;
+  transform: none;
+  --f: 0;
+}
+.steps ol {
+  display: grid;
+  gap: 28px;
+}
+.steps-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.steps-node,
+.steps-end {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  transition: transform var(--st-dur-pop) var(--st-ease-pop);
+}
+.steps-node {
+  background: var(--st-ink);
+  color: var(--st-on-dark);
+  font-size: 18px;
+  font-weight: 500;
+  transition-delay: calc(var(--i, 0) * 450ms + 150ms);
+}
+.steps-end {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border: 2px solid var(--st-accent);
+  background: var(--st-surface);
+  color: var(--st-accent);
+  transition-delay: 1.5s;
+}
+/* On the flat cream ground of /a a ring lifts the marks off the line. */
+.studio-a .steps-node,
+.studio-a .steps-end {
+  box-shadow: 0 0 0 7px var(--st-bg);
+}
+.steps-card {
+  height: 100%;
+  border: 1px solid var(--st-line);
+  border-radius: 20px;
+  background: var(--st-surface);
+  padding: 24px 26px 26px;
+  box-shadow: 0 24px 44px -30px var(--st-shadow);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s var(--st-ease);
+  transition-delay: calc(var(--i, 0) * 450ms + 300ms);
+}
+html.sr .steps:not([data-in]) .steps-node,
+html.sr .steps:not([data-in]) .steps-end {
+  transform: scale(0);
+}
+html.sr .steps:not([data-in]) .steps-card {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.steps-line {
+  position: absolute;
+  left: 23px;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--st-line);
+}
+.steps-line::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--st-accent);
+  transform-origin: top left;
+  transform: scaleY(var(--f));
+  transition: transform 1.5s cubic-bezier(0.5, 0, 0.2, 1) 0.1s;
+}
+/* A small light that keeps travelling along the line. */
+.steps-dot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.steps-dot::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--st-surface);
+  box-shadow: 0 0 0 3px var(--st-accent), 0 0 18px 4px color-mix(in srgb, var(--st-accent) 55%, transparent);
+}
+.steps[data-in] .steps-dot,
+html:not(.sr) .steps .steps-dot {
+  animation: steps-travel-y 4.5s cubic-bezier(0.45, 0, 0.55, 1) 2s infinite;
+}
+@keyframes steps-travel-y {
+  0% { transform: translateY(0); opacity: 0; }
+  8%, 88% { opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+@keyframes steps-travel-x {
+  0% { transform: translateX(0); opacity: 0; }
+  8%, 88% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+@media (min-width: 768px) {
+  .steps {
+    padding-bottom: 0;
+  }
+  .steps ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .steps-item {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 26px;
+  }
+  .steps-end {
+    left: auto;
+    right: 0;
+    top: 0;
+    bottom: auto;
+  }
+  .steps-line {
+    left: 24px;
+    right: 24px;
+    top: 23px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+  .steps-line::before {
+    transform: scaleX(var(--f));
+  }
+  .steps-dot::after {
+    left: -5px;
+    top: -4px;
+  }
+  .steps[data-in] .steps-dot,
+  html:not(.sr) .steps .steps-dot {
+    animation-name: steps-travel-x;
+  }
+}
+
+/* ── Request dialog and its states ──────────────────────────── */
+.studio-dialog {
+  font-family: var(--st-body);
+  color: var(--st-ink);
+}
+.studio-dialog h2 {
+  font-family: var(--st-head);
+  letter-spacing: -0.03em;
+}
+.st-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  animation: st-spin 0.8s linear infinite;
+}
+.st-check {
+  animation: st-pop var(--st-dur-pop) var(--st-ease-pop) both;
+}
+.st-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: st-draw 0.35s ease-out 0.25s forwards;
+}
+.st-shake {
+  animation: st-shake 0.3s ease-in-out;
+}
+@keyframes st-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes st-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes st-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes st-shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps-node,
+  .steps-end,
+  .steps-card,
+  .steps-line::before {
+    transition: none;
+  }
+  .steps .steps-dot {
+    animation: none !important;
+  }
+  .studio .sh-root .sh-btn:active {
+    transform: none;
+  }
+  .st-check,
+  .st-shake {
+    animation: none;
+  }
+  .st-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  /* The spinner is the only sign of progress, so it stays but turns slowly. */
+  .st-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ── /sw: white ground, black or white type, black-transparent surfaces ──
+   Colour stays in the sculpture (royal blue), the logo and the pictures.
+   The tokens sit on html so the loader and the request dialog follow. */
+html:has(.studio-sw) {
+  --st-bg: #ffffff;
+  --st-bg-mid: #ffffff;
+  --st-bg-deep: #ffffff;
+  --st-ink: #000000;
+  --st-mute: rgba(0, 0, 0, 0.68);
+  --st-line: rgba(0, 0, 0, 0.14);
+  --st-dark: rgba(0, 0, 0, 0.88);
+  --st-stage: #000000;
+  --st-accent: #000000;
+  --st-focus: #000000;
+  --st-focus-on-dark: #ffffff;
+  --st-shadow: rgba(0, 0, 0, 0.3);
+}
+/* The sculpture in one solid brand blue: no grey or white highlights. */
+.studio.studio-sw:not(.studio-a) .sh-canvas {
+  filter: grayscale(1) brightness(0.55) contrast(1.15) sepia(1) hue-rotate(180deg) saturate(9) hue-rotate(24deg) brightness(0.9);
+}
+.studio-sw .steps-card {
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.06);
+  box-shadow: none;
+}
+.studio-sw .steps-dot::after {
+  box-shadow: 0 0 0 3px #1f3fe0, 0 0 18px 4px rgba(31, 63, 224, 0.55);
+}

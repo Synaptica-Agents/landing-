@@ -1,16 +1,32 @@
+import { T, type Key } from '@/lib/i18n'
+
+// Same four destinations the previous footer had. Privacy, Terms and Imprint
+// still point nowhere: those pages do not exist yet.
+const LINKS: { href: string; label: Key }[] = [
+  { href: '#', label: 'privacy' },
+  { href: '#', label: 'terms' },
+  { href: 'mailto:hello@synaptica.ai', label: 'contact' },
+  { href: '#', label: 'imprint' },
+]
+
 export function Footer() {
   return (
-    <footer data-theme="dark" className="grad-footer border-t border-white/10 py-8 px-6">
-      <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <span className="text-white/40 text-xs font-sans">
-          &copy; 2026 Synaptica. All rights reserved.
+    <footer className="grad-footer border-t border-white/10 px-6 py-8">
+      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 sm:flex-row">
+        <span className="text-sm text-white/70">
+          <T k="rights" />
         </span>
-        <div className="flex items-center gap-6">
-          <a href="#" className="text-white/40 text-xs font-sans hover:text-white transition-colors">Privacy</a>
-          <a href="#" className="text-white/40 text-xs font-sans hover:text-white transition-colors">Terms</a>
-          <a href="mailto:hello@synaptica.ai" className="text-white/40 text-xs font-sans hover:text-white transition-colors">Contact</a>
-          <a href="#" className="text-white/40 text-xs font-sans hover:text-white transition-colors">Imprint</a>
-        </div>
+        <nav className="flex flex-wrap items-center justify-center gap-x-6">
+          {LINKS.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-white/70 transition-colors hover:text-white"
+            >
+              <T k={link.label} />
+            </a>
+          ))}
+        </nav>
       </div>
     </footer>
   )
