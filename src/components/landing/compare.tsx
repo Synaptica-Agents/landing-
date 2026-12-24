@@ -107,7 +107,7 @@ export function Compare() {
         >
           {/* Nachher: screenshot of our own template */}
           <Image
-            src="/vorlage-schreinerei-hell.webp"
+            src="/beispiele/lindhof-d.webp"
             alt={t.afterAlt}
             fill
             sizes="(min-width: 1088px) 1024px, 100vw"
@@ -164,54 +164,44 @@ const NAV = ['Startseite', 'Über uns', 'Leistungen', 'Bildergalerie', 'Gästebu
 
 /** A deliberately dated homepage. The firm is fictional. All sizes are in em. */
 function OldSite() {
+  // A dated homepage for the same fictional joinery: two colours, system fonts,
+  // bevelled boxes. Kept plain on purpose so it reads as old, not as a joke.
+  const sans = { fontFamily: 'Arial, Helvetica, sans-serif' }
   return (
     <div aria-hidden className="oldsite absolute inset-0 overflow-hidden">
       <div className="bevel mx-auto mt-[1.6em] w-[56em] bg-white">
-        <div className="bg-[#0000a0] px-[1em] py-[0.9em] text-center">
-          <div
-            className="text-[2.7em] font-bold leading-none text-[#ffff00]"
-            style={{ fontFamily: '"Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive' }}
-          >
-            Schreinerei Lindhof
-          </div>
-          <div className="mt-[0.4em] text-[1.3em] italic text-white">
-            ~ Ihr Meisterbetrieb in Musterstadt ~
-          </div>
+        <div className="bg-[#1f3a6e] px-[1em] py-[0.9em] text-center">
+          <div className="text-[2.6em] font-bold leading-none text-white">Schreinerei Lindhof</div>
+          <div className="mt-[0.4em] text-[1.25em] italic text-white/85">Ihr Meisterbetrieb in Musterstadt</div>
         </div>
-        <div
-          className="overflow-hidden whitespace-nowrap bg-[#ff0000] px-[0.8em] py-[0.25em] text-[1.1em] font-bold text-white"
-          style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
-        >
-          +++ Herzlich willkommen auf unserer Homepage +++ NEU: Jetzt auch mit Gästebuch +++ Herzlich willkommen +++
+        <div className="bg-[#d9d9d9] px-[0.8em] py-[0.3em] text-[1.05em] text-[#333333]" style={sans}>
+          Herzlich willkommen auf unserer Homepage
         </div>
 
         <div className="grid grid-cols-[13em_1fr]">
-          <div
-            className="bg-[#ffffcc] p-[1em] text-[1.25em] leading-[1.9]"
-            style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
-          >
+          <div className="bg-[#eeeeee] p-[1em] text-[1.25em] leading-[1.9]" style={sans}>
             {NAV.map((item) => (
               <div key={item}>
-                <span className="text-[#ff0000]">&raquo;</span> <span className="lnk">{item}</span>
+                <span className="text-[#555555]">&raquo;</span> <span className="lnk">{item}</span>
               </div>
             ))}
-            <div className="inset mt-[1em] bg-[#ffcc00] px-[0.4em] py-[0.5em] text-center text-[0.85em] font-bold leading-tight">
-              Seite im Aufbau!
+            <div className="inset mt-[1em] bg-[#dddddd] px-[0.4em] py-[0.5em] text-center text-[0.85em] font-bold leading-tight text-[#333333]">
+              Seite im Aufbau
             </div>
           </div>
 
-          <div className="p-[1.4em]" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
+          <div className="p-[1.4em]" style={sans}>
             <div
-              className="text-[2.1em] font-bold leading-tight text-[#800000]"
+              className="text-[2.1em] font-bold leading-tight text-[#1f3a6e]"
               style={{ fontFamily: '"Times New Roman", Times, serif' }}
             >
-              Willkommen!
+              Willkommen
             </div>
-            <div className="my-[0.7em] h-[0.2em] bg-[#008000]" />
+            <div className="my-[0.7em] h-[0.15em] bg-[#bbbbbb]" />
             <div className="grid grid-cols-[1fr_13em] gap-[1.2em]">
               <div className="text-[1.15em] leading-[1.45]">
                 Wir fertigen Küchen, Einbauschränke und Innenausbau nach Maß. Schauen Sie sich in Ruhe auf unseren
-                Seiten um!
+                Seiten um.
                 <div className="mt-[0.8em]">
                   <span className="lnk">Hier klicken</span> für unsere Leistungen.
                 </div>
@@ -227,19 +217,16 @@ function OldSite() {
               </div>
             </div>
             <div className="inset mt-[1.2em] bg-[#eeeeee] px-[1em] py-[0.7em]">
-              <div className="text-[1.2em] font-bold text-[#0000a0]">Aktuelles</div>
+              <div className="text-[1.2em] font-bold text-[#1f3a6e]">Aktuelles</div>
               <div className="mt-[0.3em] text-[1.1em] leading-[1.45]">
-                Unsere Homepage ist jetzt online! Tragen Sie sich doch in unser{' '}
+                Unsere Homepage ist jetzt online. Tragen Sie sich doch in unser{' '}
                 <span className="lnk">Gästebuch</span> ein.
               </div>
             </div>
           </div>
         </div>
 
-        <div
-          className="border-t-[0.15em] border-[#0000a0] py-[0.7em] text-center text-[1.05em]"
-          style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
-        >
+        <div className="border-t-[0.15em] border-[#bbbbbb] py-[0.7em] text-center text-[1.05em]" style={sans}>
           <span className="lnk">Startseite</span> | <span className="lnk">Kontakt</span> |{' '}
           <span className="lnk">Impressum</span>
         </div>

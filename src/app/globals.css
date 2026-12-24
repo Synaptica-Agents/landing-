@@ -416,6 +416,7 @@ html.sr [data-sr]:not([data-in]) {
   --st-stage: #0a1430;
   --st-accent: #2f57c8;
   --st-surface: #ffffff;
+  --st-soft: color-mix(in srgb, var(--st-ink) 5%, transparent);
   --st-on-dark: #ffffff;
   --st-error: #b3261e;
   --st-focus: var(--st-ink);
@@ -846,4 +847,39 @@ html:has(.studio-sw) {
 }
 .studio-sw .steps-dot::after {
   box-shadow: 0 0 0 3px #1f3fe0, 0 0 18px 4px rgba(31, 63, 224, 0.55);
+}
+.studio h4 {
+  font-family: var(--st-head);
+}
+/* Legal pages (Impressum, Datenschutz, AGB): plain, readable text. */
+.recht h1 {
+  font-family: var(--st-head);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.recht h2 {
+  margin-top: 2.4em;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.recht p,
+.recht li {
+  margin-top: 0.8em;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--st-mute);
+}
+.recht ul {
+  list-style: disc;
+  padding-left: 1.2em;
+}
+.recht a {
+  color: var(--st-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recht address {
+  font-style: normal;
 }
