@@ -19,11 +19,11 @@ const SETS: Record<'sessel' | 'rad', { stage: Key; scenes: Scene[] }> = {
   rad: {
     stage: 'sceneStageRad',
     scenes: [
-      { key: 'scene0', src: '/produkt/rad/modell.webp' },
-      { key: 'scene1', src: '/produkt/rad/studio.webp' },
-      { key: 'rad2', src: '/produkt/rad/rueckansicht.webp' },
-      { key: 'rad3', src: '/produkt/rad/berge.webp' },
-      { key: 'rad4', src: '/produkt/rad/abfahrt.webp' },
+      { key: 'scene0', src: '/produkt/mtb/modell.webp' },
+      { key: 'scene1', src: '/produkt/mtb/studio.webp' },
+      { key: 'rad2', src: '/produkt/mtb/rueckansicht.webp' },
+      { key: 'rad3', src: '/produkt/mtb/berge.webp' },
+      { key: 'rad4', src: '/produkt/mtb/abfahrt.webp' },
     ],
   },
 }
