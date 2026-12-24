@@ -40,7 +40,7 @@ export const dict = {
     prodEyebrow: 'KI-Produktbilder',
     prodTitle: 'Ein Produkt. Viele Szenen.',
     prodText:
-      'Aus einem 3D-Modell oder einem Foto Ihres Produkts zeigt die KI es in jeder Ansicht und Umgebung. Deutlich günstiger als ein Shooting vor Ort.',
+      'Aus nur einem Foto Ihres Produkts erstellen wir mit Hilfe von KI ein 3D-Modell und zeigen es in jeder Ansicht und Umgebung. Deutlich günstiger als ein Shooting vor Ort.',
     scenePick: 'Szene wählen',
     scene0: '3D-Modell',
     scene1: 'Studio',
@@ -112,7 +112,7 @@ export const dict = {
     prodEyebrow: 'AI product images',
     prodTitle: 'One product. Many scenes.',
     prodText:
-      'Starting from a single 3D model or photo, AI shows your product from any angle and in any setting. Far cheaper than a location shoot.',
+      'From just one photo of your product, we use AI to build a 3D model and show it from any angle and in any setting. Far cheaper than a location shoot.',
     scenePick: 'Choose a scene',
     scene0: '3D model',
     scene1: 'Studio',
